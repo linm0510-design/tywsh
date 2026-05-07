@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>江苏省天一中学宛山湖分校</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<!-- Supabase JavaScript SDK CDN 引入 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #122040;
+    --navy-light: #1a3060;
+    --gold: #c9a227;
+    --gold-light: #e8c84a;
+    --gold-pale: #f5e6a3;
+    --white: #ffffff;
+    --off-white: #f8f6f0;
+    --text-gray: #8a9bb5;
+    --card-bg: rgba(255,255,255,0.97);
+    --shadow: 0 8px 32px rgba(10,22,40,0.13);
+    --shadow-gold: 0 4px 24px rgba(201,162,39,0.18);
+    --radius: 18px;
+    --radius-sm: 10px;
+    --nav-h: 64px;
+    --serif: 'Noto Serif SC', serif;
+    --sans: 'Noto Sans SC', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--off-white);
+    color: var(--navy);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: var(--nav-h);
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: var(--navy);
+    display: flex;
+    z-index: 1000;
+    border-top: 1.5px solid var(--gold);
+    box-shadow: 0 -4px 20px rgba(10,22,40,0.3);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    color: var(--text-gray);
+    transition: color 0.2s;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+  .nav-item.active { color: var(--gold-light); }
+  .nav-item svg { width: 22px; height: 22px; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; min-height: 100vh; }
+  .section.active { display: block; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+  @keyframes floatY {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  .anim-fadeup { animation: fadeUp 0.6s ease both; }
+  .anim-delay-1 { animation-delay: 0.1s; }
+  .anim-delay-2 { animation-delay: 0.2s; }
+  .anim-delay-3 { animation-delay: 0.3s; }
+  .anim-delay-4 { animation-delay: 0.4s; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    padding: 52px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 2px solid rgba(201,162,39,0.2);
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201,162,39,0.15);
+  }
+  .page-header h1 {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--white);
+    line-height: 1.3;
+    position: relative;
+  }
+  .page-header p {
+    color: var(--gold-pale);
+    font-size: 12px;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    position: relative;
+  }
+  .gold-line {
+    width: 36px; height: 2px;
+    background: var(--gold);
+    margin: 10px 0 0;
+    border-radius: 2px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin: 0 16px 16px;
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--navy);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    width: 4px; height: 18px;
+    background: var(--gold);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ════════════════════════════
+     HOME SECTION
+  ════════════════════════════ */
+  #home {
+    background: var(--navy);
+    padding-bottom: 0;
+  }
+
+  .banner {
+    position: relative;
+    height: 100vw;
+    max-height: 480px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--navy) 0%, #0e2650 40%, #1a3a72 100%);
+  }
+  .banner-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 70% 30%, rgba(201,162,39,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 80%, rgba(26,48,96,0.8) 0%, transparent 50%);
+  }
+  .banner-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,162,39,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,162,39,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .banner-content {
+    position: absolute;
+    bottom: 36px; left: 24px; right: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .banner-badge {
+    display: inline-block;
+    background: rgba(201,162,39,0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .banner-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    color: var(--white);
+    line-height: 1.25;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  .banner-title span { color: var(--gold-light); }
+  .banner-sub {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+  }
+  .banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--shadow-gold);
+    animation: pulse 2.5s ease infinite;
+  }
+
+  /* floating decor */
+  .banner-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,162,39,0.25);
+  }
+  .banner-circle.c1 { width: 120px; height: 120px; top: 20px; right: 20px; animation: floatY 4s ease infinite; }
+  .banner-circle.c2 { width: 70px;  height: 70px;  top: 60px; right: 60px; animation: floatY 4s ease infinite 1s; }
+  .banner-circle.c3 { width: 40px;  height: 40px;  top: 100px; right: 35px; animation: floatY 4s ease infinite 2s; }
+
+  .banner-logo {
+    position: absolute;
+    top: 24px; left: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .banner-logo-cn { font-family: var(--serif); font-size: 14px; color: var(--white); letter-spacing: 2px; }
+  .banner-logo-en { font-size: 9px; color: var(--gold); letter-spacing: 1px; margin-top: 2px; }
+
+  /* home stats */
+  .home-stats {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 0;
+    background: var(--navy-mid);
+    border-bottom: 1px solid rgba(201,162,39,0.2);
+  }
+  .stat-item {
+    padding: 14px 6px;
+    text-align: center;
+    border-right: 1px solid rgba(201,162,39,0.12);
+    animation: fadeUp 0.6s ease both;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--gold-light);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-gray);
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+
+  /* home quick nav */
+  .home-body { background: var(--off-white); }
+  .quick-nav {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+    padding: 20px 16px;
+  }
+  .quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    animation: fadeUp 0.5s ease both;
+  }
+  .quick-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    box-shadow: 0 4px 14px rgba(10,22,40,0.18);
+    transition: transform 0.15s;
+  }
+  .quick-btn:active .quick-icon { transform: scale(0.92); }
+  .quick-icon svg { width: 24px; height: 24px; }
+  .quick-label { font-size: 11px; color: var(--navy); font-weight: 500; text-align: center; }
+
+  /* highlight card */
+  .highlight-card {
+    margin: 0 16px 16px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    padding: 22px 20px;
+    box-shadow: var(--shadow);
+  }
+  .highlight-card::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(201,162,39,0.1);
+  }
+  .highlight-tag {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .highlight-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .highlight-desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    position: relative;
+  }
+
+  /* notice list home */
+  .notice-list { padding: 0 16px 8px; }
+  .notice-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(10,22,40,0.07);
+    cursor: pointer;
+    animation: fadeUp 0.5s ease both;
+  }
+  .notice-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .notice-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--navy);
+    line-height: 1.4;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .notice-date { font-size: 11px; color: var(--text-gray); flex-shrink: 0; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px 8px;
+  }
+  .section-label h2 {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .section-label a {
+    font-size: 12px;
+    color: var(--gold);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* ════════════════════════════
+     ABOUT SECTION
+  ════════════════════════════ */
+  #about .section-body { padding: 20px 0 20px; }
+  .about-intro {
+    font-size: 14px;
+    color: #3a4a6a;
+    line-height: 1.85;
+    padding: 0 20px;
+    margin-bottom: 4px;
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 16px 16px;
+  }
+  .feature-item {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 16px 14px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--gold);
+    animation: fadeUp 0.5s ease both;
+  }
+  .feature-icon { font-size: 24px; margin-bottom: 8px; }
+  .feature-name { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .feature-desc { font-size: 11px; color: var(--text-gray); line-height: 1.5; }
+
+  .vision-card {
+    margin: 0 16px 16px;
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a72 100%);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .vision-card::after {
+    content: '"';
+    position: absolute;
+    top: -10px; right: 16px;
+    font-size: 120px;
+    font-family: var(--serif);
+    color: rgba(201,162,39,0.12);
+    line-height: 1;
+  }
+  .vision-text {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--white);
+    line-height: 1.8;
+    position: relative;
+  }
+  .vision-text em { color: var(--gold-light); font-style: normal; }
+  .vision-author { font-size: 11px; color: var(--text-gray); margin-top: 12px; position: relative; }
+
+  /* ════════════════════════════
+     FACILITIES
+  ════════════════════════════ */
+  #facilities .section-body { padding: 20px 0; }
+  .facility-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 16px 12px;
+    scrollbar-width: none;
+  }
+  .facility-scroll::-webkit-scrollbar { display: none; }
+  .facility-card {
+    flex-shrink: 0;
+    width: 160px;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .facility-img {
+    width: 100%; height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    position: relative;
+  }
+  .facility-info { padding: 12px; }
+  .facility-name { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .facility-desc { font-size: 10px; color: var(--text-gray); line-height: 1.5; }
+
+  .facility-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 16px 16px;
+  }
+  .facility-detail {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+  .facility-detail-icon { font-size: 28px; margin-bottom: 6px; }
+  .facility-detail-name { font-size: 12px; font-weight: 700; color: var(--navy); }
+  .facility-detail-val { font-size: 10px; color: var(--text-gray); margin-top: 3px; }
+
+  /* ════════════════════════════
+     TEACHING
+  ════════════════════════════ */
+  #teaching .section-body { padding: 20px 0; }
+  .teaching-banner {
+    margin: 0 16px 16px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #0a1628 0%, #1a3a72 100%);
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .teaching-banner::before {
+    content: '';
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 40px solid rgba(201,162,39,0.06);
+    top: -60px; right: -60px;
+  }
+  .teaching-banner h3 {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--white);
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .teaching-banner p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    position: relative;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; position: relative; }
+  .tag {
+    background: rgba(201,162,39,0.2);
+    border: 1px solid rgba(201,162,39,0.4);
+    color: var(--gold-light);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .curriculum-list { padding: 0 16px; }
+  .curriculum-item {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.5s ease both;
+  }
+  .curriculum-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 700;
+    font-family: var(--serif);
+    flex-shrink: 0;
+  }
+  .curriculum-info { flex: 1; }
+  .curriculum-name { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+  .curriculum-desc { font-size: 11px; color: var(--text-gray); line-height: 1.5; }
+
+  /* ════════════════════════════
+     TEACHERS
+  ════════════════════════════ */
+  #teachers .section-body { padding: 20px 0; }
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 16px 16px;
+  }
+  .teacher-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px 14px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+  .teacher-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    border: 2px solid var(--gold);
+  }
+  .teacher-name { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+  .teacher-title { font-size: 11px; color: var(--gold); margin-bottom: 5px; font-weight: 500; }
+  .teacher-desc { font-size: 10px; color: var(--text-gray); line-height: 1.5; }
+
+  .teacher-stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin: 0 16px 16px;
+  }
+  .tstat {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 16px 8px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .tstat-num { font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--gold); }
+  .tstat-label { font-size: 10px; color: var(--text-gray); margin-top: 3px; }
+
+  /* ════════════════════════════
+     ENROLLMENT
+  ════════════════════════════ */
+  #enrollment { background: var(--off-white); }
+  #enrollment .section-body { padding: 20px 0; }
+  .enroll-hero {
+    margin: 0 16px 16px;
+    background: linear-gradient(135deg, var(--gold) 0%, #b8891a 100%);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .enroll-hero::before {
+    content: '';
+    position: absolute;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    top: -40px; right: -40px;
+  }
+  .enroll-hero h2 {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--navy);
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .enroll-hero p {
+    font-size: 12px;
+    color: rgba(10,22,40,0.7);
+    position: relative;
+    line-height: 1.6;
+  }
+  .enroll-num {
+    font-size: 42px;
+    font-family: var(--serif);
+    font-weight: 700;
+    color: var(--navy);
+    position: relative;
+    margin-top: 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .enroll-num span { font-size: 16px; }
+
+  .enroll-steps { margin: 0 16px 16px; }
+  .step-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 2px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-light);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-line {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin-top: 2px;
+  }
+  .step-body { padding-top: 4px; padding-bottom: 16px; flex: 1; }
+  .step-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+  .step-desc { font-size: 12px; color: var(--text-gray); line-height: 1.5; }
+
+  .enroll-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0 16px 16px;
+  }
+  .enroll-info-item {
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 14px 12px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--gold);
+  }
+  .eii-label { font-size: 11px; color: var(--text-gray); margin-bottom: 4px; }
+  .eii-val { font-size: 14px; font-weight: 700; color: var(--navy); }
+
+  .enroll-cta {
+    margin: 0 16px 20px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+  .enroll-cta-text { color: var(--white); }
+  .enroll-cta-text h3 { font-family: var(--serif); font-size: 16px; margin-bottom: 4px; }
+  .enroll-cta-text p { font-size: 12px; color: var(--text-gray); }
+  .enroll-btn {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: var(--sans);
+  }
+
+  /* ════════════════════════════
+     NOTICES
+  ════════════════════════════ */
+  #notices .section-body { padding: 20px 0; }
+  .notice-filter {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .notice-filter::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(10,22,40,0.15);
+    background: var(--white);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--sans);
+  }
+  .filter-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--gold-light);
+  }
+
+  .notice-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    margin: 0 16px 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    border-left: 4px solid var(--gold);
+    animation: fadeUp 0.5s ease both;
+    transition: transform 0.15s;
+  }
+  .notice-card:active { transform: scale(0.98); }
+  .notice-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .notice-type {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .notice-type.red { background: #fff0f0; color: #e84040; }
+  .notice-type.blue { background: #f0f4ff; color: #3a6bd6; }
+  .notice-type.green { background: #f0fff4; color: #27a060; }
+  .notice-type.gold { background: #fff8e6; color: var(--gold); }
+  .notice-card h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 6px; line-height: 1.4; }
+  .notice-card p { font-size: 12px; color: var(--text-gray); line-height: 1.6; }
+  .notice-card-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--text-gray); }
+
+  /* ════════════════════════════
+     MESSAGE BOARD
+  ════════════════════════════ */
+  #messages .section-body { padding: 20px 0; }
+  .msg-form {
+    margin: 0 16px 16px;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .form-row { margin-bottom: 12px; }
+  .form-label { font-size: 12px; color: var(--navy); font-weight: 600; margin-bottom: 5px; }
+  .form-input {
+    width: 100%;
+    border: 1.5px solid rgba(10,22,40,0.12);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--navy);
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--off-white);
+  }
+  .form-input:focus { border-color: var(--gold); }
+  textarea.form-input { resize: none; min-height: 90px; }
+  .submit-btn {
+    width: 100%;
+    background: linear-gradient(90deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: var(--gold-light);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: opacity 0.2s;
+  }
+  .submit-btn:active { opacity: 0.85; }
+
+  .msg-list { padding: 0 16px; }
+  .msg-item {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.5s ease both;
+    border-left: 3px solid var(--gold);
+  }
+  .msg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .msg-name { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .msg-time { font-size: 11px; color: var(--text-gray); }
+  .msg-phone { font-size: 11px; color: var(--text-gray); margin-bottom: 6px; }
+  .msg-content { font-size: 13px; color: #3a4a6a; line-height: 1.6; }
+  .reply {
+    margin-top: 10px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .reply-label { font-size: 11px; color: #3a6bd6; font-weight: 600; margin-bottom: 3px; }
+  .reply-text { font-size: 12px; color: #3a4a6a; line-height: 1.5; }
+
+  /* ════════════════════════════
+     CONTACT
+  ════════════════════════════ */
+  #contact .section-body { padding: 20px 0; }
+  .contact-map-placeholder {
+    margin: 0 16px 16px;
+    height: 180px;
+    background: linear-gradient(135deg, var(--navy) 0%, #1a3a72 100%);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .contact-map-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,162,39,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,162,39,0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .map-pin { font-size: 40px; position: relative; animation: floatY 2.5s ease infinite; }
+  .map-label {
+    position: absolute;
+    bottom: 16px; left: 0; right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    position: absolute;
+  }
+
+  .contact-items { margin: 0 16px; }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.5s ease both;
+  }
+  .contact-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .contact-label { font-size: 11px; color: var(--text-gray); margin-bottom: 2px; }
+  .contact-val { font-size: 14px; font-weight: 600; color: var(--navy); }
+
+  .wechat-card {
+    margin: 0 16px 20px;
+    background: linear-gradient(135deg, #07c160, #0bae52);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(7,193,96,0.25);
+  }
+  .wechat-icon { font-size: 36px; }
+  .wechat-text h3 { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+  .wechat-text p { font-size: 12px; color: rgba(255,255,255,0.8); }
+
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(10,22,40,0.15); border-radius: 4px; }
+
+  /* ════════════════════════════
+     用户系统 — 顶部用户区域
+  ════════════════════════════ */
+
+  /* Banner 右上角用户区 */
+  .banner-user-area {
+    position: absolute;
+    top: 20px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+  }
+
+  /* 未登录状态：登录/注册按钮 */
+  .auth-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    border: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    letter-spacing: 0.5px;
+  }
+  .auth-btn:active { transform: scale(0.94); }
+  .auth-btn-login {
+    background: rgba(255,255,255,0.12);
+    color: var(--white);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .auth-btn-login:hover { background: rgba(255,255,255,0.2); box-shadow: 0 2px 12px rgba(255,255,255,0.1); }
+  .auth-btn-register {
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy);
+    box-shadow: 0 2px 12px rgba(201,162,39,0.4);
+  }
+  .auth-btn-register:hover { box-shadow: 0 4px 20px rgba(201,162,39,0.55); transform: translateY(-1px); }
+
+  /* 已登录状态：头像 + 用户名 + 退出 */
+  .user-info-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .user-avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    border: 2px solid rgba(255,255,255,0.4);
+    box-shadow: 0 2px 10px rgba(201,162,39,0.5);
+    flex-shrink: 0;
+    font-family: var(--serif);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .user-avatar-circle:active { transform: scale(0.92); }
+  .user-name-text {
+    font-size: 12px;
+    color: var(--white);
+    font-weight: 600;
+    max-width: 64px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    letter-spacing: 0.3px;
+  }
+  .logout-btn {
+    padding: 5px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: var(--sans);
+    cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { background: rgba(255,80,80,0.2); border-color: rgba(255,80,80,0.4); color: #ff8080; }
+  .logout-btn:active { transform: scale(0.94); }
+
+  /* ════════════════════════════
+     弹窗遮罩层
+  ════════════════════════════ */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 12, 28, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ════════════════════════════
+     弹窗主体 — 毛玻璃风格
+  ════════════════════════════ */
+  .modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: rgba(12, 26, 56, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(201, 162, 39, 0.3);
+    border-radius: 24px;
+    padding: 32px 24px 28px;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(201,162,39,0.08),
+      0 24px 64px rgba(5,12,28,0.7),
+      inset 0 1px 0 rgba(255,255,255,0.06);
+    transform: translateY(28px) scale(0.95);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+    opacity: 0;
+  }
+  .modal-overlay.show .modal-box {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  /* 弹窗顶部装饰线 */
+  .modal-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 2px;
+  }
+
+  /* 弹窗关闭按钮 */
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.5);
+    font-size: 16px;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+  .modal-close:hover { background: rgba(255,80,80,0.2); color: #ff8888; border-color: rgba(255,80,80,0.3); }
+
+  /* 弹窗标题区 */
+  .modal-header { text-align: center; margin-bottom: 28px; }
+  .modal-logo {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    font-size: 24px;
+    box-shadow: 0 4px 20px rgba(201,162,39,0.4);
+  }
+  .modal-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .modal-subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.5px;
+  }
+
+  /* 弹窗表单输入框 */
+  .modal-field { margin-bottom: 14px; }
+  .modal-field-label {
+    font-size: 11px;
+    color: rgba(201,162,39,0.8);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .modal-input {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-family: var(--sans);
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    -webkit-appearance: none;
+  }
+  .modal-input::placeholder { color: rgba(255,255,255,0.25); }
+  .modal-input:focus {
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 0 0 3px rgba(201,162,39,0.15);
+  }
+
+  /* 密码强度提示 */
+  .modal-input-error {
+    font-size: 11px;
+    color: #ff7070;
+    margin-top: 5px;
+    display: none;
+  }
+  .modal-input-error.show { display: block; }
+
+  /* 主要操作按钮 */
+  .modal-primary-btn {
+    width: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(201,162,39,0.35);
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .modal-primary-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+  .modal-primary-btn:hover::after { transform: translateX(100%); }
+  .modal-primary-btn:hover { box-shadow: 0 6px 28px rgba(201,162,39,0.5); transform: translateY(-1px); }
+  .modal-primary-btn:active { transform: scale(0.97); }
+  .modal-primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* 按钮加载状态 */
+  .modal-primary-btn.loading { pointer-events: none; }
+  .btn-spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(10,22,40,0.3);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 底部切换链接 */
+  .modal-switch {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+  }
+  .modal-switch-link {
+    color: var(--gold-light);
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.2s;
+    border-bottom: 1px solid rgba(201,162,39,0.3);
+  }
+  .modal-switch-link:hover { opacity: 0.75; }
+
+  /* 分割线 */
+  .modal-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 14px;
+  }
+  .modal-divider::before, .modal-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+  .modal-divider span { font-size: 11px; color: rgba(255,255,255,0.25); letter-spacing: 1px; }
+
+  /* ════════════════════════════
+     Toast 提示组件
+  ════════════════════════════ */
+  #toast-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    width: calc(100% - 32px);
+    max-width: 340px;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--sans);
+    color: var(--white);
+    box-shadow: 0 8px 32px rgba(5,12,28,0.5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.1);
+    animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+    max-width: 100%;
+    letter-spacing: 0.3px;
+  }
+  .toast.hide { animation: toastOut 0.3s ease forwards; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-16px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-10px) scale(0.94); }
+  }
+  .toast-success { background: rgba(18, 140, 80, 0.92); border-color: rgba(39,200,120,0.3); }
+  .toast-error   { background: rgba(160, 30, 30, 0.92); border-color: rgba(255,80,80,0.3); }
+  .toast-info    { background: rgba(10, 30, 80, 0.95); border-color: rgba(201,162,39,0.35); }
+  .toast-warn    { background: rgba(140, 90, 10, 0.92); border-color: rgba(255,180,30,0.3); }
+  .toast-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* ════════════════════════════
+     欢迎横幅（登录后首页显示）
+  ════════════════════════════ */
+  .welcome-bar {
+    background: linear-gradient(90deg, rgba(201,162,39,0.12) 0%, rgba(201,162,39,0.05) 100%);
+    border-bottom: 1px solid rgba(201,162,39,0.15);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .welcome-bar-text {
+    font-size: 13px;
+    color: var(--gold-light);
+    font-family: var(--serif);
+  }
+  .welcome-bar-time {
+    font-size: 11px;
+    color: var(--text-gray);
+  }
+
+  /* 留言板登录提示卡片 */
+  .login-prompt-card {
+    margin: 0 16px 16px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(201,162,39,0.2);
+  }
+  .login-prompt-icon { font-size: 36px; margin-bottom: 10px; }
+  .login-prompt-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .login-prompt-desc { font-size: 12px; color: var(--text-gray); margin-bottom: 16px; line-height: 1.6; }
+  .login-prompt-btn {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 24px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: none;
+    font-family: var(--sans);
+    box-shadow: var(--shadow-gold);
+    transition: all 0.2s;
+  }
+  .login-prompt-btn:active { transform: scale(0.95); }
+</style>
+</head>
+<body>
+
+<!-- ══════ HOME ══════ -->
+<section id="home" class="section active">
+  <div class="banner">
+    <div class="banner-bg"></div>
+    <div class="banner-grid"></div>
+    <div class="banner-circle c1"></div>
+    <div class="banner-circle c2"></div>
+    <div class="banner-circle c3"></div>
+    <div class="banner-logo">
+      <span class="banner-logo-cn">天一中学·宛山湖</span>
+      <span class="banner-logo-en">TIANYI WANSHANHU CAMPUS</span>
+    </div>
+
+    <!-- ── 用户系统区域（右上角）── -->
+    <div class="banner-user-area" id="banner-user-area">
+      <!-- 未登录显示 -->
+      <div id="auth-btns-wrap">
+        <button class="auth-btn auth-btn-login" onclick="openModal('login')">登录</button>
+        <button class="auth-btn auth-btn-register" onclick="openModal('register')" style="margin-left:6px;">注册</button>
+      </div>
+      <!-- 已登录显示（默认隐藏） -->
+      <div class="user-info-area" id="user-info-wrap" style="display:none;">
+        <div class="user-avatar-circle" id="user-avatar-circle" title="我的账号">A</div>
+        <span class="user-name-text" id="user-name-text">用户</span>
+        <button class="logout-btn" onclick="doLogout()">退出</button>
+      </div>
+    </div>
+    <div class="banner-content">
+      <div class="banner-badge">✦ 2025年秋季招生正式启动 ✦</div>
+      <h1 class="banner-title">栖居<span>宛山湖</span>畔<br>筑梦天一未来</h1>
+      <p class="banner-sub">五育融合 · 智慧教育 · 生态校园</p>
+      <button class="banner-cta" onclick="switchSection('enrollment')">
+        <span>立即报名</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="home-stats">
+    <div class="stat-item anim-fadeup anim-delay-1">
+      <div class="stat-num">985<sup style="font-size:12px">+</sup></div>
+      <div class="stat-label">名校师资</div>
+    </div>
+    <div class="stat-item anim-fadeup anim-delay-2">
+      <div class="stat-num">120</div>
+      <div class="stat-label">亩生态园</div>
+    </div>
+    <div class="stat-item anim-fadeup anim-delay-3">
+      <div class="stat-num">18</div>
+      <div class="stat-label">智慧教室</div>
+    </div>
+    <div class="stat-item anim-fadeup anim-delay-4">
+      <div class="stat-num">30<sup style="font-size:12px">+</sup></div>
+      <div class="stat-label">年办学史</div>
+    </div>
+  </div>
+
+  <div class="home-body">
+    <!-- ── 登录后欢迎横幅（默认隐藏） ── -->
+    <div class="welcome-bar" id="welcome-bar" style="display:none;">
+      <span class="welcome-bar-text" id="welcome-bar-text">👋 欢迎回来，同学！</span>
+      <span class="welcome-bar-time" id="welcome-bar-time"></span>
+    </div>
+    <!-- quick nav -->
+    <div class="quick-nav">
+      <div class="quick-btn anim-fadeup anim-delay-1" onclick="switchSection('about')">
+        <div class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span class="quick-label">学校介绍</span>
+      </div>
+      <div class="quick-btn anim-fadeup anim-delay-2" onclick="switchSection('enrollment')">
+        <div class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <span class="quick-label">招生信息</span>
+      </div>
+      <div class="quick-btn anim-fadeup anim-delay-3" onclick="switchSection('notices')">
+        <div class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+        <span class="quick-label">信息公告</span>
+      </div>
+      <div class="quick-btn anim-fadeup anim-delay-4" onclick="switchSection('contact')">
+        <div class="quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c9a227" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 11.5 19.79 19.79 0 011.62 2.84 2 2 0 013.6.67h3a2 2 0 012 1.72c.12.96.36 1.9.72 2.81a2 2 0 01-.45 2.11L7.91 8.3a16 16 0 006.29 6.29l.97-.97a2 2 0 012.11-.45 12.84 12.84 0 002.81.72A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <span class="quick-label">联系我们</span>
+      </div>
+    </div>
+
+    <!-- highlight -->
+    <div class="highlight-card anim-fadeup">
+      <div class="highlight-tag">🏆 重点推介</div>
+      <div class="highlight-title">宛山湖生态校园<br>领航智慧教育新模式</div>
+      <div class="highlight-desc">坐拥120亩宛山湖畔生态校园，风雨连廊串联各功能区，智慧教室全覆盖，天一教育体系五育融合全面落地，打造无锡基础教育标杆。</div>
+    </div>
+
+    <!-- notice preview -->
+    <div class="section-label">
+      <h2>最新公告</h2>
+      <a onclick="switchSection('notices')">查看全部 ›</a>
+    </div>
+    <div class="notice-list">
+      <div class="notice-item" onclick="switchSection('notices')">
+        <div class="notice-dot"></div>
+        <div class="notice-text">【招生】2025年秋季初中新生招生简章正式发布</div>
+        <div class="notice-date">04-20</div>
+      </div>
+      <div class="notice-item" onclick="switchSection('notices')">
+        <div class="notice-dot"></div>
+        <div class="notice-text">宛山湖校区开放日活动报名通道开启</div>
+        <div class="notice-date">04-18</div>
+      </div>
+      <div class="notice-item" onclick="switchSection('notices')">
+        <div class="notice-dot"></div>
+        <div class="notice-text">天一中学2025届高考备战动员大会圆满举行</div>
+        <div class="notice-date">04-15</div>
+      </div>
+      <div class="notice-item" onclick="switchSection('notices')">
+        <div class="notice-dot"></div>
+        <div class="notice-text">五育融合课程体系升级说明会邀您参加</div>
+        <div class="notice-date">04-12</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ ABOUT ══════ -->
+<section id="about" class="section">
+  <div class="page-header">
+    <h1>学校简介</h1>
+    <p>SCHOOL INTRODUCTION</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body">
+    <div class="card reveal">
+      <div class="card-title">学校概览</div>
+      <p class="about-intro">
+        江苏省天一中学宛山湖分校，坐落于无锡锡山区宛山湖生态科技城核心区，依托<strong>天一教育体系</strong>三十年深厚积淀，以宛山湖自然生态为背景，构建独一无二的<strong>宛山湖生态校园</strong>。校区总面积约120亩，建筑面积逾8万平方米，绿化率达65%，是一所集人文底蕴与现代气息于一体的高品质学府。
+      </p>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-item reveal">
+        <div class="feature-icon">🌊</div>
+        <div class="feature-name">生态环境</div>
+        <div class="feature-desc">宛山湖畔120亩生态校园，碧水蓝天，移步易景</div>
+      </div>
+      <div class="feature-item reveal">
+        <div class="feature-icon">🏛️</div>
+        <div class="feature-name">天一传承</div>
+        <div class="feature-desc">传承天一中学30年教育精髓，品牌背书实力雄厚</div>
+      </div>
+      <div class="feature-item reveal">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-name">智慧校园</div>
+        <div class="feature-desc">全校智慧化管理，AI赋能教学，引领未来方向</div>
+      </div>
+      <div class="feature-item reveal">
+        <div class="feature-icon">🎓</div>
+        <div class="feature-name">五育融合</div>
+        <div class="feature-desc">德智体美劳全面发展，素质教育走在全省前列</div>
+      </div>
+    </div>
+
+    <div class="vision-card reveal">
+      <div class="vision-text">
+        以<em>宛山湖</em>为镜，以<em>天一精神</em>为魂，培育胸怀家国、视野宽广、人格健全的新时代栋梁，让每一位学子在生态校园中茁壮成长。
+      </div>
+      <div class="vision-author">— 宛山湖分校 办学理念</div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">办学特色</div>
+      <p style="font-size:13px;color:#3a4a6a;line-height:1.85;">
+        学校秉承"<strong>五育融合</strong>"育人理念，将德育、智育、体育、美育、劳育有机融合于日常教学。独创的<strong>天一教育体系</strong>课程框架，涵盖基础学科强化、学科竞赛培育、综合素养拓展三大板块，从容应对新高考改革，助力学生多元成才。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FACILITIES ══════ -->
+<section id="facilities" class="section">
+  <div class="page-header">
+    <h1>硬件设施</h1>
+    <p>CAMPUS FACILITIES</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body" style="padding:20px 0;">
+    <div class="section-label" style="padding-top:0;">
+      <h2>特色场馆</h2>
+    </div>
+    <div class="facility-scroll">
+      <div class="facility-card">
+        <div class="facility-img" style="background:linear-gradient(135deg,#0a1628,#1a3a72);">🏊</div>
+        <div class="facility-info">
+          <div class="facility-name">标准游泳馆</div>
+          <div class="facility-desc">50m标准泳道，恒温水处理，全年开放</div>
+        </div>
+      </div>
+      <div class="facility-card">
+        <div class="facility-img" style="background:linear-gradient(135deg,#122040,#0e2650);">🏟️</div>
+        <div class="facility-info">
+          <div class="facility-name">综合体育馆</div>
+          <div class="facility-desc">篮球、羽毛球、乒乓球多功能场馆</div>
+        </div>
+      </div>
+      <div class="facility-card">
+        <div class="facility-img" style="background:linear-gradient(135deg,#0a2a1a,#0d4a2a);">🔬</div>
+        <div class="facility-info">
+          <div class="facility-name">理化生实验楼</div>
+          <div class="facility-desc">三层专业实验楼，设备达省一流水准</div>
+        </div>
+      </div>
+      <div class="facility-card">
+        <div class="facility-img" style="background:linear-gradient(135deg,#2a0a0a,#4a1010);">📚</div>
+        <div class="facility-info">
+          <div class="facility-name">图书馆</div>
+          <div class="facility-desc">藏书15万册，数字阅读+实体阅读双模式</div>
+        </div>
+      </div>
+      <div class="facility-card">
+        <div class="facility-img" style="background:linear-gradient(135deg,#0a1a2a,#1a3060);">🎨</div>
+        <div class="facility-info">
+          <div class="facility-name">艺术中心</div>
+          <div class="facility-desc">音乐厅、舞蹈室、美术工作室一应俱全</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">
+      <h2>风雨连廊</h2>
+    </div>
+    <div class="card reveal">
+      <p style="font-size:13px;color:#3a4a6a;line-height:1.85;">
+        宛山湖校区最具特色的建筑设计之一——<strong>全覆盖风雨连廊系统</strong>，总长逾1800米，将教学楼、宿舍楼、食堂、体育馆等所有功能区域无缝相连。无论晴天烈日还是阴雨连绵，师生均可在遮风避雨的廊道中自由穿行，彰显人文关怀设计理念。
+      </p>
+    </div>
+
+    <div class="section-label" style="padding-top:4px;">
+      <h2>配套设施一览</h2>
+    </div>
+    <div class="facility-detail-grid">
+      <div class="facility-detail reveal">
+        <div class="facility-detail-icon">🏠</div>
+        <div class="facility-detail-name">学生公寓</div>
+        <div class="facility-detail-val">4人间 · 独立卫浴</div>
+      </div>
+      <div class="facility-detail reveal">
+        <div class="facility-detail-icon">🍽️</div>
+        <div class="facility-detail-name">学生食堂</div>
+        <div class="facility-detail-val">三层 · 2000座</div>
+      </div>
+      <div class="facility-detail reveal">
+        <div class="facility-detail-icon">⚽</div>
+        <div class="facility-detail-name">运动场</div>
+        <div class="facility-detail-val">标准400m跑道</div>
+      </div>
+      <div class="facility-detail reveal">
+        <div class="facility-detail-icon">💻</div>
+        <div class="facility-detail-name">机房</div>
+        <div class="facility-detail-val">4间 · 全千兆网络</div>
+      </div>
+      <div class="facility-detail reveal">
+        <div class="facility-detail-icon">🌿</div>
+        <div class="facility-detail-name">生态园区</div>
+        <div class="facility-detail-val">湖岸绿道 · 植物园</div>
+      </div>
+      <div class="facility-detail reveal">
+        <div class="facility-detail-icon">🛡️</div>
+        <div class="facility-detail-name">安全系统</div>
+        <div class="facility-detail-val">AI人脸识别门禁</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ TEACHING ══════ -->
+<section id="teaching" class="section">
+  <div class="page-header">
+    <h1>教学环境</h1>
+    <p>TEACHING ENVIRONMENT</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body" style="padding:20px 0;">
+    <div class="teaching-banner reveal">
+      <h3>🖥️ 智慧教室全覆盖</h3>
+      <p>全校18间智慧教室均配备4K交互大屏、AI学情分析系统、无线投屏及双向音视频设备，课堂数据实时采集，个性化学习精准推送。</p>
+      <div class="tag-row">
+        <span class="tag">AI课堂分析</span>
+        <span class="tag">4K交互屏</span>
+        <span class="tag">无感打卡</span>
+        <span class="tag">云端作业</span>
+      </div>
+    </div>
+
+    <div class="section-label">
+      <h2>课程体系</h2>
+    </div>
+    <div class="curriculum-list">
+      <div class="curriculum-item reveal">
+        <div class="curriculum-num">一</div>
+        <div class="curriculum-info">
+          <div class="curriculum-name">基础强化课程</div>
+          <div class="curriculum-desc">语数英物化生全科体系，对标新高考，夯实核心学科竞争力</div>
+        </div>
+      </div>
+      <div class="curriculum-item reveal">
+        <div class="curriculum-num">二</div>
+        <div class="curriculum-info">
+          <div class="curriculum-name">学科竞赛培育</div>
+          <div class="curriculum-desc">数学、物理、化学、信息联赛全年贯通培训，历年输送省队选手</div>
+        </div>
+      </div>
+      <div class="curriculum-item reveal">
+        <div class="curriculum-num">三</div>
+        <div class="curriculum-info">
+          <div class="curriculum-name">综合素养拓展</div>
+          <div class="curriculum-desc">艺术、体育、劳动、社团100+选修课，德智体美劳五育并举</div>
+        </div>
+      </div>
+      <div class="curriculum-item reveal">
+        <div class="curriculum-num">四</div>
+        <div class="curriculum-info">
+          <div class="curriculum-name">生涯规划指导</div>
+          <div class="curriculum-desc">全程生涯规划导师制，专业选择+志愿填报一站式服务</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:4px;">
+      <div class="card-title">五育融合育人体系</div>
+      <p style="font-size:13px;color:#3a4a6a;line-height:1.85;">
+        <strong>五育融合</strong>是天一教育体系的核心育人逻辑。宛山湖校区以宛山湖生态自然资源为劳动教育基地，以智慧教室为智育主阵地，以综合体育馆为体育教育中心，以艺术中心为美育实践平台，以党建团建为德育灵魂，构建立体化育人网络，真正实现"五育并举、融合共生"。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ TEACHERS ══════ -->
+<section id="teachers" class="section">
+  <div class="page-header">
+    <h1>师资力量</h1>
+    <p>FACULTY STRENGTH</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body" style="padding:20px 0;">
+    <div class="teacher-stats">
+      <div class="tstat reveal">
+        <div class="tstat-num">80%</div>
+        <div class="tstat-label">本科985院校</div>
+      </div>
+      <div class="tstat reveal">
+        <div class="tstat-num">60+</div>
+        <div class="tstat-label">省市级骨干教师</div>
+      </div>
+      <div class="tstat reveal">
+        <div class="tstat-num">12</div>
+        <div class="tstat-label">特级教师</div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">985师资团队</div>
+      <p style="font-size:13px;color:#3a4a6a;line-height:1.85;">
+        宛山湖分校积极引进<strong>985院校</strong>毕业优秀人才，教师队伍中来自北大、清华、南京大学、浙江大学等双一流高校的比例逐年提升。学校建立严格的教师分层培养体系，从新教师导师制到骨干教师培育工程，为每位教师提供清晰成长路径。
+      </p>
+    </div>
+
+    <div class="teacher-grid">
+      <div class="teacher-card reveal">
+        <div class="teacher-avatar">👩‍🏫</div>
+        <div class="teacher-name">李晓燕</div>
+        <div class="teacher-title">语文 · 正高级教师</div>
+        <div class="teacher-desc">南京大学中文系硕士，全国语文优质课大赛一等奖</div>
+      </div>
+      <div class="teacher-card reveal">
+        <div class="teacher-avatar">👨‍🔬</div>
+        <div class="teacher-name">王明哲</div>
+        <div class="teacher-title">数学 · 特级教师</div>
+        <div class="teacher-desc">北京大学数学系，江苏省优秀教育工作者</div>
+      </div>
+      <div class="teacher-card reveal">
+        <div class="teacher-avatar">👩‍💻</div>
+        <div class="teacher-name">陈雅琪</div>
+        <div class="teacher-title">英语 · 高级教师</div>
+        <div class="teacher-desc">浙江大学外语学院，剑桥英语教学认证CELTA</div>
+      </div>
+      <div class="teacher-card reveal">
+        <div class="teacher-avatar">👨‍🔭</div>
+        <div class="teacher-name">张宇辰</div>
+        <div class="teacher-title">物理 · 竞赛教练</div>
+        <div class="teacher-desc">南京大学物理系博士，培育省物理联赛一等奖10+</div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">教师发展体系</div>
+      <p style="font-size:13px;color:#3a4a6a;line-height:1.85;">
+        学校每年投入专项培训经费，组织教师赴北上广名校交流研修，与华东师范大学等高校建立联培机制。推行"青蓝工程"师徒结对制度，加速新教师专业成长，确保教学品质代际传承。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ ENROLLMENT ══════ -->
+<section id="enrollment" class="section">
+  <div class="page-header" style="background:linear-gradient(135deg,#0a1628 0%,#c9a227 150%);">
+    <h1>2025招生信息</h1>
+    <p>ENROLLMENT 2025</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body">
+    <div class="enroll-hero reveal">
+      <h2>秋季招生</h2>
+      <p>名额有限 · 从速报名 · 择优录取</p>
+      <div class="enroll-num">300<span>个</span><span style="font-size:14px;font-weight:400;color:rgba(10,22,40,0.6)">招生名额</span></div>
+    </div>
+
+    <div class="enroll-info-grid">
+      <div class="enroll-info-item reveal">
+        <div class="eii-label">招生年级</div>
+        <div class="eii-val">初一 · 高一</div>
+      </div>
+      <div class="enroll-info-item reveal">
+        <div class="eii-label">报名截止</div>
+        <div class="eii-val">2025年6月30日</div>
+      </div>
+      <div class="enroll-info-item reveal">
+        <div class="eii-label">考试时间</div>
+        <div class="eii-val">2025年7月12日</div>
+      </div>
+      <div class="enroll-info-item reveal">
+        <div class="eii-label">录取结果</div>
+        <div class="eii-val">2025年7月20日</div>
+      </div>
+    </div>
+
+    <div class="section-label" style="padding-top:4px;">
+      <h2>报名流程</h2>
+    </div>
+    <div class="enroll-steps">
+      <div class="step-item reveal">
+        <div class="step-left">
+          <div class="step-num">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">线上提交报名表</div>
+          <div class="step-desc">扫码或登录官网填写报名信息，上传相关证明材料，提交电子报名表</div>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-left">
+          <div class="step-num">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">资格审核</div>
+          <div class="step-desc">招生办在5个工作日内完成材料审核，审核通过后发送准考证及考场通知</div>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-left">
+          <div class="step-num">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">参加入学考试</div>
+          <div class="step-desc">携带准考证及身份证件，按通知时间赴宛山湖校区参加入学综合测评</div>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-left">
+          <div class="step-num">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">录取通知</div>
+          <div class="step-desc">综合测评成绩+综合素质评价，按分择优录取，电话及短信双渠道通知</div>
+        </div>
+      </div>
+      <div class="step-item reveal" style="margin-bottom:0;">
+        <div class="step-left">
+          <div class="step-num">5</div>
+        </div>
+        <div class="step-body" style="padding-bottom:0;">
+          <div class="step-title">缴费注册入学</div>
+          <div class="step-desc">持录取通知书、户口本等材料至招生办完成注册手续，缴纳相关费用</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="enroll-cta reveal">
+      <div class="enroll-cta-text">
+        <h3>预约校园开放日</h3>
+        <p>亲临体验宛山湖生态校园魅力</p>
+      </div>
+      <button class="enroll-btn" onclick="switchSection('messages')">立即预约</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ NOTICES ══════ -->
+<section id="notices" class="section">
+  <div class="page-header">
+    <h1>信息发布</h1>
+    <p>ANNOUNCEMENTS</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body" style="padding:20px 0;">
+    <div class="notice-filter">
+      <button class="filter-btn active">全部</button>
+      <button class="filter-btn">招生公告</button>
+      <button class="filter-btn">教学动态</button>
+      <button class="filter-btn">活动通知</button>
+      <button class="filter-btn">校务公开</button>
+    </div>
+
+    <div class="notice-card reveal">
+      <div class="notice-card-head">
+        <span class="notice-type red">重要</span>
+        <span style="font-size:11px;color:var(--text-gray)">招生公告</span>
+      </div>
+      <h3>2025年秋季初中新生招生简章正式发布</h3>
+      <p>江苏省天一中学宛山湖分校2025年秋季初一年级招生工作正式启动，计划招生150人，面向锡山区及全市范围择优录取，请有意向家庭尽早关注报名通道……</p>
+      <div class="notice-card-foot">
+        <span>招生办公室</span>
+        <span>2025-04-20</span>
+      </div>
+    </div>
+
+    <div class="notice-card reveal">
+      <div class="notice-card-head">
+        <span class="notice-type gold">活动</span>
+        <span style="font-size:11px;color:var(--text-gray)">开放日</span>
+      </div>
+      <h3>宛山湖校区第三期校园开放日报名通道开启</h3>
+      <p>2025年5月10日（周六）上午9:00，我校将举办第三期校园开放日活动，届时将有校园参观、名师公开课展示、招生政策解读等环节，欢迎有意向家庭携子女报名参加……</p>
+      <div class="notice-card-foot">
+        <span>学生发展处</span>
+        <span>2025-04-18</span>
+      </div>
+    </div>
+
+    <div class="notice-card reveal">
+      <div class="notice-card-head">
+        <span class="notice-type blue">教学</span>
+        <span style="font-size:11px;color:var(--text-gray)">教学动态</span>
+      </div>
+      <h3>天一中学2025届高考备战百日冲刺动员大会圆满举行</h3>
+      <p>4月15日，我校2025届高三全体师生举行百日冲刺动员大会，校长发表激情演讲，鼓励同学们牢记天一精神，全力冲刺，力争佳绩……</p>
+      <div class="notice-card-foot">
+        <span>教务处</span>
+        <span>2025-04-15</span>
+      </div>
+    </div>
+
+    <div class="notice-card reveal">
+      <div class="notice-card-head">
+        <span class="notice-type green">素质</span>
+        <span style="font-size:11px;color:var(--text-gray)">活动通知</span>
+      </div>
+      <h3>五育融合课程体系2025版升级说明会邀您参加</h3>
+      <p>为帮助家长全面了解我校五育融合课程体系2025年升级内容，学校定于4月28日晚19:00举办线上说明会，欢迎各年级家长扫码参与……</p>
+      <div class="notice-card-foot">
+        <span>课程中心</span>
+        <span>2025-04-12</span>
+      </div>
+    </div>
+
+    <div class="notice-card reveal">
+      <div class="notice-card-head">
+        <span class="notice-type red">重要</span>
+        <span style="font-size:11px;color:var(--text-gray)">校务公开</span>
+      </div>
+      <h3>2024-2025学年第二学期期中考试安排公告</h3>
+      <p>经教务处研究决定，本学年第二学期期中考试定于5月19日至21日举行，各年级具体科目安排详见附件，请各年级学生做好复习准备……</p>
+      <div class="notice-card-foot">
+        <span>教务处</span>
+        <span>2025-04-10</span>
+      </div>
+    </div>
+
+    <div class="notice-card reveal">
+      <div class="notice-card-head">
+        <span class="notice-type gold">活动</span>
+        <span style="font-size:11px;color:var(--text-gray)">艺术节</span>
+      </div>
+      <h3>宛山湖校区第七届校园文化艺术节节目征集启动</h3>
+      <p>第七届校园文化艺术节定于6月下旬举行，现面向全校学生征集表演节目及展览作品，形式不限，期待同学们积极报名展示才华……</p>
+      <div class="notice-card-foot">
+        <span>德育处</span>
+        <span>2025-04-08</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ MESSAGES ══════ -->
+<section id="messages" class="section">
+  <div class="page-header">
+    <h1>留言板</h1>
+    <p>MESSAGE BOARD</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body" style="padding:20px 0;">
+    <!-- ── 未登录时显示登录提示，登录后显示留言表单 ── -->
+    <div id="msg-login-prompt" class="login-prompt-card reveal" style="display:none;">
+      <div class="login-prompt-icon">🔐</div>
+      <div class="login-prompt-title">登录后即可留言</div>
+      <div class="login-prompt-desc">加入天一宛山湖大家庭，留下您的问题与想法，招生老师将第一时间为您解答</div>
+      <button class="login-prompt-btn" onclick="openModal('login')">立即登录</button>
+    </div>
+    <div class="msg-form reveal" id="msg-form-wrap">
+      <div class="card-title">我要留言</div>
+      <div class="form-row">
+        <div class="form-label">您的姓名 *</div>
+        <input class="form-input" id="msg-name" type="text" placeholder="请输入姓名">
+      </div>
+      <div class="form-row">
+        <div class="form-label">联系电话</div>
+        <input class="form-input" id="msg-phone" type="tel" placeholder="方便招生老师回复您（选填）">
+      </div>
+      <div class="form-row">
+        <div class="form-label">留言内容 *</div>
+        <textarea class="form-input" id="msg-content" placeholder="请输入您的问题或想法，我们会尽快回复…"></textarea>
+      </div>
+      <button class="submit-btn" id="submit-msg">提 交 留 言</button>
+    </div><!-- end msg-form-wrap -->
+
+    <div class="section-label">
+      <h2>已有留言</h2>
+    </div>
+    <div class="msg-list" id="msg-list"></div>
+  </div>
+</section>
+
+<!-- ══════ CONTACT ══════ -->
+<section id="contact" class="section">
+  <div class="page-header">
+    <h1>联系我们</h1>
+    <p>CONTACT US</p>
+    <div class="gold-line"></div>
+  </div>
+  <div class="section-body" style="padding:20px 0;">
+    <div class="contact-map-placeholder reveal">
+      <div class="map-pin">📍</div>
+      <div class="map-label" style="bottom:14px;">江苏省无锡市锡山区宛山湖生态科技城</div>
+    </div>
+
+    <div class="contact-items">
+      <div class="contact-item reveal">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">招生热线</div>
+          <div class="contact-val">0510-8888 6688</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📱</div>
+        <div>
+          <div class="contact-label">招生手机（微信同号）</div>
+          <div class="contact-val">138 0510 8888</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📮</div>
+        <div>
+          <div class="contact-label">电子邮箱</div>
+          <div class="contact-val">zsb@tianyi-wsh.edu.cn</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">🕘</div>
+        <div>
+          <div class="contact-label">招生办工作时间</div>
+          <div class="contact-val">周一至周六 8:00–17:00</div>
+        </div>
+      </div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">学校地址</div>
+          <div class="contact-val">无锡市锡山区宛山湖大道88号</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wechat-card reveal">
+      <div class="wechat-icon">💬</div>
+      <div class="wechat-text">
+        <h3>微信公众号</h3>
+        <p>关注「天一宛山湖」获取第一手招生资讯</p>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">来校路线</div>
+      <p style="font-size:13px;color:#3a4a6a;line-height:1.85;">
+        <strong>地铁：</strong>乘坐无锡地铁3号线至「宛山湖站」A出口，步行约800米即达校门。<br><br>
+        <strong>公交：</strong>乘坐X68、X123、X205路公交车至「天一宛山湖校区」站下车。<br><br>
+        <strong>自驾：</strong>导航「天一中学宛山湖分校」，校内设访客停车场，周末开放日免费停车。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ Toast 提示容器 ══════ -->
+<div id="toast-container"></div>
+
+<!-- ══════ 登录弹窗 ══════ -->
+<div class="modal-overlay" id="modal-login" onclick="handleOverlayClick(event,'login')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('login')" aria-label="关闭">✕</button>
+    <div class="modal-header">
+      <div class="modal-logo">🎓</div>
+      <div class="modal-title">欢迎回来</div>
+      <div class="modal-subtitle">TIANYI WANSHANHU CAMPUS</div>
+    </div>
+    <!-- 邮箱 -->
+    <div class="modal-field">
+      <div class="modal-field-label">邮箱地址</div>
+      <input class="modal-input" id="login-email" type="email" placeholder="请输入注册邮箱" autocomplete="email" maxlength="64" inputmode="email">
+    </div>
+    <!-- 密码 -->
+    <div class="modal-field">
+      <div class="modal-field-label">密码</div>
+      <input class="modal-input" id="login-password" type="password" placeholder="请输入密码" autocomplete="current-password" maxlength="32">
+      <div class="modal-input-error" id="login-error">邮箱或密码错误，请重新输入</div>
+    </div>
+    <!-- 登录按钮 -->
+    <button class="modal-primary-btn" id="login-submit-btn" onclick="doLogin()">登 录</button>
+    <div class="modal-switch">
+      还没有账号？<span class="modal-switch-link" onclick="switchModal('login','register')">立即注册</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ 注册弹窗 ══════ -->
+<div class="modal-overlay" id="modal-register" onclick="handleOverlayClick(event,'register')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('register')" aria-label="关闭">✕</button>
+    <div class="modal-header">
+      <div class="modal-logo">✨</div>
+      <div class="modal-title">加入天一大家庭</div>
+      <div class="modal-subtitle">创建您的专属学生账号</div>
+    </div>
+    <!-- 邮箱 -->
+    <div class="modal-field">
+      <div class="modal-field-label">邮箱地址</div>
+      <input class="modal-input" id="reg-email" type="email" placeholder="请输入有效邮箱地址" autocomplete="email" maxlength="64" inputmode="email">
+      <div class="modal-input-error" id="reg-email-error">请输入正确的邮箱格式</div>
+    </div>
+    <!-- 密码 -->
+    <div class="modal-field">
+      <div class="modal-field-label">设置密码</div>
+      <input class="modal-input" id="reg-password" type="password" placeholder="至少6位字符" autocomplete="new-password" maxlength="32">
+      <div class="modal-input-error" id="reg-password-error">密码至少需要6位字符</div>
+    </div>
+    <!-- 确认密码 -->
+    <div class="modal-field">
+      <div class="modal-field-label">确认密码</div>
+      <input class="modal-input" id="reg-confirm" type="password" placeholder="再次输入密码" autocomplete="new-password" maxlength="32">
+      <div class="modal-input-error" id="reg-confirm-error">两次输入的密码不一致</div>
+    </div>
+    <!-- 注册按钮 -->
+    <button class="modal-primary-btn" id="reg-submit-btn" onclick="doRegister()">立 即 注 册</button>
+    <div class="modal-switch">
+      已有账号？<span class="modal-switch-link" onclick="switchModal('register','login')">返回登录</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ BOTTOM NAV ══════ -->
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="switchSection('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>首页</span>
+  </div>
+  <div class="nav-item" onclick="switchSection('about')" id="nav-about">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>学校</span>
+  </div>
+  <div class="nav-item" onclick="switchSection('enrollment')" id="nav-enrollment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    <span>招生</span>
+  </div>
+  <div class="nav-item" onclick="switchSection('messages')" id="nav-messages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    <span>留言</span>
+  </div>
+  <div class="nav-item" onclick="switchSection('contact')" id="nav-contact">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 11.5 19.79 19.79 0 011.62 2.84 2 2 0 013.6.67h3a2 2 0 012 1.72c.12.96.36 1.9.72 2.81a2 2 0 01-.45 2.11L7.91 8.3a16 16 0 006.29 6.29l.97-.97a2 2 0 012.11-.45 12.84 12.84 0 002.81.72A2 2 0 0122 16.92z"/></svg>
+    <span>联系</span>
+  </div>
+</nav>
+
+<script>
+/* ════════════════════════════════════════════════════
+   Supabase 初始化配置
+   请将下方两个常量替换为您在 Supabase 控制台获取的真实值
+   控制台地址：https://app.supabase.com/
+   ─ Project Settings → API → Project URL / anon public key
+════════════════════════════════════════════════════ */
+const SUPABASE_URL      = "https://srerfmxvushvxxbngkxq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_MBboRnNWThFZBzXvbRQ4vA_cC71FF7q";
+
+/* 初始化 Supabase 客户端 */
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/*
+  Supabase 数据库建表 SQL（在 Supabase SQL Editor 中执行）：
+  ─────────────────────────────────────────────────────
+  create table public.messages (
+    id      bigint generated always as identity primary key,
+    name    text not null,
+    phone   text default '',
+    content text not null,
+    time    text not null,
+    reply   text default ''
+  );
+  -- 允许匿名读取，已登录用户可插入
+  alter table public.messages enable row level security;
+  create policy "读取所有留言" on public.messages for select using (true);
+  create policy "已登录用户可留言" on public.messages for insert with check (auth.role() = 'authenticated');
+  ─────────────────────────────────────────────────────
+*/
+
+/* ════════════════════════════════════════════════════
+   工具函数：HTML 转义防 XSS
+════════════════════════════════════════════════════ */
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function pad(n) { return n < 10 ? '0' + n : n; }
+
+/* ════════════════════════════════════════════════════
+   Toast 提示系统
+   showToast(message, type, duration)
+   type: 'success' | 'error' | 'info' | 'warn'
+════════════════════════════════════════════════════ */
+const TOAST_ICONS = { success: '✅', error: '❌', info: 'ℹ️', warn: '⚠️' };
+
+function showToast(msg, type = 'info', duration = 2800) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `<span class="toast-icon">${TOAST_ICONS[type] || '💬'}</span><span>${escHtml(msg)}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('hide');
+    toast.addEventListener('animationend', () => toast.remove(), { once: true });
+  }, duration);
+}
+
+/* ════════════════════════════════════════════════════
+   弹窗控制系统
+════════════════════════════════════════════════════ */
+
+/* 打开指定弹窗 */
+function openModal(type) {
+  clearModalErrors();
+  const overlay = document.getElementById('modal-' + type);
+  if (!overlay) return;
+  overlay.classList.add('show');
+  /* 移动端键盘弹出适配：延迟聚焦 */
+  setTimeout(() => {
+    const first = overlay.querySelector('.modal-input');
+    if (first) first.focus();
+  }, 350);
+}
+
+/* 关闭指定弹窗 */
+function closeModal(type) {
+  const overlay = document.getElementById('modal-' + type);
+  if (overlay) overlay.classList.remove('show');
+  clearModalErrors();
+}
+
+/* 点击遮罩关闭弹窗（点击 modal-box 内部不关闭） */
+function handleOverlayClick(e, type) {
+  if (e.target === document.getElementById('modal-' + type)) closeModal(type);
+}
+
+/* 在登录/注册弹窗之间切换 */
+function switchModal(from, to) {
+  closeModal(from);
+  setTimeout(() => openModal(to), 150);
+}
+
+/* ESC 键关闭所有弹窗 */
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    ['login', 'register'].forEach(t => closeModal(t));
+  }
+});
+
+/* 清除所有错误提示 */
+function clearModalErrors() {
+  document.querySelectorAll('.modal-input-error').forEach(el => el.classList.remove('show'));
+  document.querySelectorAll('.modal-input').forEach(el => el.style.borderColor = '');
+}
+
+/* 显示某个字段错误 */
+function showFieldError(errorId, inputEl, customText) {
+  const errEl = document.getElementById(errorId);
+  if (errEl) {
+    if (customText) errEl.textContent = customText;
+    errEl.classList.add('show');
+  }
+  if (inputEl) inputEl.style.borderColor = 'rgba(255,80,80,0.6)';
+}
+
+/* ════════════════════════════════════════════════════
+   按钮加载状态控制（防止重复点击）
+════════════════════════════════════════════════════ */
+function setBtnLoading(btnId, loading, originalText) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (loading) {
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.innerHTML = `<span class="btn-spinner"></span>处理中…`;
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.textContent = originalText;
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   邮箱格式校验
+════════════════════════════════════════════════════ */
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/* ════════════════════════════════════════════════════
+   用户头像首字母生成
+   取邮箱 @ 前第一个字符转大写
+════════════════════════════════════════════════════ */
+function getAvatarLetter(email) {
+  if (!email) return '?';
+  const ch = email.trim()[0];
+  if (!ch) return '?';
+  if (/[\u4e00-\u9fa5]/.test(ch)) return ch;
+  return ch.toUpperCase();
+}
+
+/* 从邮箱提取显示名称（@ 前部分） */
+function getDisplayName(email) {
+  if (!email) return '同学';
+  return email.split('@')[0] || '同学';
+}
+
+/* ════════════════════════════════════════════════════
+   Supabase 错误信息中文映射
+════════════════════════════════════════════════════ */
+function mapSupabaseError(error) {
+  if (!error) return '操作失败，请稍后重试';
+  console.error('[Supabase Error]', error);
+  const msg = (error.message || '').toLowerCase();
+  if (msg.includes('invalid login credentials'))    return '邮箱或密码错误，请重新输入';
+  if (msg.includes('user already registered'))      return '该邮箱已被注册，请直接登录';
+  if (msg.includes('email not confirmed'))          return '邮箱尚未验证，请检查您的邮箱';
+  if (msg.includes('password should be at least')) return '密码太短，至少需要6位字符';
+  if (msg.includes('unable to validate email'))     return '邮箱格式不正确，请检查后重试';
+  if (msg.includes('network') || msg.includes('fetch')) return '网络连接失败，请检查网络后重试';
+  if (msg.includes('too many requests'))            return '请求过于频繁，请稍后再试';
+  return error.message || '操作失败，请稍后重试';
+}
+
+/* ════════════════════════════════════════════════════
+   UI 状态更新：根据登录状态渲染顶部区域
+   user: Supabase User 对象 或 null
+════════════════════════════════════════════════════ */
+function updateUserUI(user) {
+  const authWrap  = document.getElementById('auth-btns-wrap');
+  const userWrap  = document.getElementById('user-info-wrap');
+  const avatarEl  = document.getElementById('user-avatar-circle');
+  const nameEl    = document.getElementById('user-name-text');
+  const wBar      = document.getElementById('welcome-bar');
+  const wText     = document.getElementById('welcome-bar-text');
+  const wTime     = document.getElementById('welcome-bar-time');
+  const msgPrompt = document.getElementById('msg-login-prompt');
+  const msgForm   = document.getElementById('msg-form-wrap');
+
+  if (user) {
+    /* 已登录状态：显示用户信息 */
+    const email   = user.email || '';
+    const uname   = getDisplayName(email);
+    authWrap.style.display = 'none';
+    userWrap.style.display = 'flex';
+    avatarEl.textContent   = getAvatarLetter(email);
+    nameEl.textContent     = uname;
+
+    /* 欢迎横幅 */
+    wBar.style.display = 'flex';
+    wText.textContent  = `👋 欢迎回来，${uname}！`;
+    wTime.textContent  = getTimeGreeting();
+
+    /* 留言板：显示表单，隐藏提示 */
+    if (msgPrompt) msgPrompt.style.display = 'none';
+    if (msgForm)   msgForm.style.display   = '';
+
+    /* 自动填写留言人姓名 */
+    const nameInput = document.getElementById('msg-name');
+    if (nameInput && !nameInput.value) nameInput.value = uname;
+  } else {
+    /* 未登录状态 */
+    authWrap.style.display = 'flex';
+    userWrap.style.display = 'none';
+    wBar.style.display     = 'none';
+
+    /* 留言板：隐藏表单，显示提示 */
+    if (msgPrompt) msgPrompt.style.display = '';
+    if (msgForm)   msgForm.style.display   = 'none';
+  }
+}
+
+/* 根据时间段生成问候语 */
+function getTimeGreeting() {
+  const h = new Date().getHours();
+  if (h < 6)  return '🌙 深夜还在关注招生信息？';
+  if (h < 11) return '🌅 美好的早晨，愿您梦想成真';
+  if (h < 14) return '☀️ 午安，感谢您的关注';
+  if (h < 18) return '🌤️ 下午好，欢迎了解天一';
+  if (h < 22) return '🌆 晚上好，期待您的加入';
+  return '🌙 夜深了，感谢您的关注';
+}
+
+/* ════════════════════════════════════════════════════
+   登录逻辑（Supabase signInWithPassword）
+════════════════════════════════════════════════════ */
+async function doLogin() {
+  const emailEl    = document.getElementById('login-email');
+  const passwordEl = document.getElementById('login-password');
+  clearModalErrors();
+
+  const email    = emailEl.value.trim();
+  const password = passwordEl.value;
+
+  /* 前端基础校验 */
+  if (!email) {
+    emailEl.focus();
+    showToast('请输入邮箱地址', 'warn');
+    return;
+  }
+  if (!isValidEmail(email)) {
+    showFieldError('login-error', emailEl, '邮箱格式不正确，请重新输入');
+    showToast('邮箱格式不正确', 'warn');
+    return;
+  }
+  if (!password) {
+    passwordEl.focus();
+    showToast('请输入密码', 'warn');
+    return;
+  }
+
+  setBtnLoading('login-submit-btn', true, '登 录');
+
+  try {
+    /* 调用 Supabase 登录接口 */
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) throw error;
+
+    closeModal('login');
+    const uname = getDisplayName(data.user.email);
+    showToast(`登录成功，欢迎回来 ${uname}！`, 'success');
+    updateUserUI(data.user);
+    /* 登录后立即刷新留言列表 */
+    await loadAndRenderMessages();
+  } catch (err) {
+    const errMsg = mapSupabaseError(err);
+    showFieldError('login-error', passwordEl, errMsg);
+    showToast(errMsg, 'error', 3500);
+  } finally {
+    setBtnLoading('login-submit-btn', false, '登 录');
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   注册逻辑（Supabase signUp）
+   字段：邮箱 + 密码 + 确认密码
+════════════════════════════════════════════════════ */
+async function doRegister() {
+  const emailEl    = document.getElementById('reg-email');
+  const passwordEl = document.getElementById('reg-password');
+  const confirmEl  = document.getElementById('reg-confirm');
+  clearModalErrors();
+
+  const email    = emailEl.value.trim();
+  const password = passwordEl.value;
+  const confirm  = confirmEl.value;
+
+  /* 前端校验：邮箱格式 */
+  let valid = true;
+  if (!email || !isValidEmail(email)) {
+    showFieldError('reg-email-error', emailEl, '请输入正确的邮箱格式');
+    valid = false;
+  }
+  /* 前端校验：密码长度 */
+  if (!password || password.length < 6) {
+    showFieldError('reg-password-error', passwordEl, '密码至少需要6位字符');
+    valid = false;
+  }
+  /* 前端校验：两次密码一致 */
+  if (password !== confirm) {
+    showFieldError('reg-confirm-error', confirmEl, '两次输入的密码不一致');
+    valid = false;
+  }
+  if (!valid) {
+    showToast('请正确填写所有字段', 'warn');
+    return;
+  }
+
+  setBtnLoading('reg-submit-btn', true, '立 即 注 册');
+
+  try {
+    /* 调用 Supabase 注册接口 */
+    const { data, error } = await supabase.auth.signUp({ email, password });
+
+    if (error) throw error;
+
+    closeModal('register');
+
+    /* Supabase 默认需要邮件验证，判断是否已自动登录 */
+    if (data.session) {
+      /* 邮件验证已关闭：注册即登录 */
+      const uname = getDisplayName(email);
+      showToast(`注册成功！欢迎加入天一大家庭，${uname}！`, 'success', 3500);
+      updateUserUI(data.user);
+      await loadAndRenderMessages();
+    } else {
+      /* 邮件验证已开启：提示用户查收邮件 */
+      showToast('注册成功！请前往邮箱完成验证后登录', 'info', 4000);
+    }
+  } catch (err) {
+    const errMsg = mapSupabaseError(err);
+    /* 邮箱已存在时高亮邮箱字段 */
+    if ((err.message || '').toLowerCase().includes('already registered')) {
+      showFieldError('reg-email-error', emailEl, '该邮箱已注册，请直接登录');
+    }
+    showToast(errMsg, 'error', 3500);
+  } finally {
+    setBtnLoading('reg-submit-btn', false, '立 即 注 册');
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   退出登录（Supabase signOut）
+════════════════════════════════════════════════════ */
+async function doLogout() {
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('[Supabase signOut]', error);
+  } catch (e) {
+    console.error('[doLogout]', e);
+  }
+  /* 无论 SDK 是否报错，都清空本地 UI 状态 */
+  updateUserUI(null);
+  showToast('已安全退出，期待您再次访问', 'info');
+}
+
+/* ════════════════════════════════════════════════════
+   登录状态持久化
+   页面加载时自动读取 Supabase Session
+   Supabase SDK 会自动将 Session 持久化在 localStorage 中
+════════════════════════════════════════════════════ */
+async function checkLoginState() {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+      console.warn('[checkLoginState]', error);
+      updateUserUI(null);
+      return;
+    }
+    if (data.session && data.session.user) {
+      updateUserUI(data.session.user);
+    } else {
+      updateUserUI(null);
+    }
+  } catch (e) {
+    console.error('[checkLoginState]', e);
+    updateUserUI(null);
+  }
+}
+
+/* 监听 Supabase 认证状态变化（Tab 间同步、Token 刷新等） */
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' && session) {
+    updateUserUI(session.user);
+  } else if (event === 'SIGNED_OUT') {
+    updateUserUI(null);
+  } else if (event === 'TOKEN_REFRESHED' && session) {
+    updateUserUI(session.user);
+  }
+});
+
+/* ════════════════════════════════════════════════════
+   留言板：Supabase 数据库读写
+   数据表：messages (id, name, phone, content, time, reply)
+════════════════════════════════════════════════════ */
+
+/* 从 Supabase 加载留言并渲染 */
+async function loadAndRenderMessages() {
+  const list = document.getElementById('msg-list');
+  list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-gray);font-size:13px;">⏳ 正在加载留言…</div>';
+
+  try {
+    const { data, error } = await supabase
+      .from('messages')
+      .select('id, name, phone, content, time, reply')
+      .order('id', { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    list.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-gray);font-size:13px;">暂无留言，欢迎第一个留言 🎉</div>';
+      return;
+    }
+
+    data.forEach((m, i) => {
+      const div = document.createElement('div');
+      div.className = 'msg-item';
+      div.style.animationDelay = (i * 0.06) + 's';
+      div.innerHTML = `
+        <div class="msg-head">
+          <span class="msg-name">👤 ${escHtml(m.name)}</span>
+          <span class="msg-time">${escHtml(m.time)}</span>
+        </div>
+        ${m.phone ? `<div class="msg-phone">📱 ${escHtml(m.phone)}</div>` : ''}
+        <div class="msg-content">${escHtml(m.content)}</div>
+        ${m.reply ? `<div class="reply"><div class="reply-label">🏫 学校回复</div><div class="reply-text">${escHtml(m.reply)}</div></div>` : ''}
+      `;
+      list.appendChild(div);
+    });
+  } catch (err) {
+    console.error('[loadAndRenderMessages]', err);
+    list.innerHTML = '<div style="text-align:center;padding:20px;color:#e07070;font-size:13px;">⚠️ 留言加载失败，请检查网络</div>';
+  }
+}
+
+/* 提交留言到 Supabase */
+document.getElementById('submit-msg').addEventListener('click', async () => {
+  const name    = document.getElementById('msg-name').value.trim();
+  const phone   = document.getElementById('msg-phone').value.trim();
+  const content = document.getElementById('msg-content').value.trim();
+
+  if (!name)    { showToast('请填写您的姓名', 'warn'); return; }
+  if (!content) { showToast('请填写留言内容', 'warn'); return; }
+
+  /* 检查登录状态 */
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) {
+    showToast('请先登录后再留言', 'warn');
+    openModal('login');
+    return;
+  }
+
+  const submitBtn = document.getElementById('submit-msg');
+  submitBtn.disabled = true;
+  submitBtn.textContent = '提交中…';
+
+  const now  = new Date();
+  const time = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) +
+               ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+  try {
+    const { error } = await supabase
+      .from('messages')
+      .insert([{ name, phone, content, time, reply: '' }]);
+
+    if (error) throw error;
+
+    /* 清空表单 */
+    document.getElementById('msg-name').value    = '';
+    document.getElementById('msg-phone').value   = '';
+    document.getElementById('msg-content').value = '';
+
+    showToast('留言提交成功！招生老师将尽快与您联系', 'success', 3000);
+
+    /* 重新加载留言列表 */
+    await loadAndRenderMessages();
+  } catch (err) {
+    console.error('[submitMessage]', err);
+    const errMsg = mapSupabaseError(err);
+    showToast('提交失败：' + errMsg, 'error', 3500);
+  } finally {
+    submitBtn.disabled    = false;
+    submitBtn.textContent = '提 交 留 言';
+  }
+});
+
+/* ════════════════════════════════════════════════════
+   Enter 键提交表单
+════════════════════════════════════════════════════ */
+document.getElementById('login-password').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('login-email').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('reg-confirm').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') doRegister();
+});
+
+/* ════════════════════════════════════════════════════
+   页面导航与动画系统（原有功能完整保留）
+════════════════════════════════════════════════════ */
+
+/* ── Section Switch ── */
+const sections = ['home', 'about', 'facilities', 'teaching', 'teachers', 'enrollment', 'notices', 'messages', 'contact'];
+
+function switchSection(id) {
+  sections.forEach(s => {
+    document.getElementById(s).classList.remove('active');
+    const n = document.getElementById('nav-' + s);
+    if (n) n.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  const n = document.getElementById('nav-' + id);
+  if (n) n.classList.add('active');
+  window.scrollTo(0, 0);
+  setTimeout(initReveal, 50);
+  /* 切换到留言板时自动刷新列表 */
+  if (id === 'messages') loadAndRenderMessages();
+}
+
+/* ── Notice Filter ── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+/* ── Scroll Reveal ── */
+function initReveal() {
+  const items = document.querySelectorAll('.section.active .reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  items.forEach(el => io.observe(el));
+}
+
+/* ════════════════════════════════════════════════════
+   页面初始化入口
+════════════════════════════════════════════════════ */
+async function init() {
+  /* 初始化滚动动画 */
+  initReveal();
+  /* 检查登录状态（持久化恢复） */
+  await checkLoginState();
+  /* 加载留言列表 */
+  await loadAndRenderMessages();
+}
+
+init();
+
+/* 辅助导航函数 */
+function goFacilities() { switchSection('facilities'); }
+function goTeaching()   { switchSection('teaching');   }
+function goTeachers()   { switchSection('teachers');   }
+</script>
+</body>
+</html>
